@@ -53,14 +53,24 @@ func TestMCPServer(t *testing.T) {
 	t.Run("list tools", func(t *testing.T) {
 		res, err := session.ListTools(ctx, &mcp.ListToolsParams{})
 		require.NoError(t, err)
-		names := make([]string, 0, len(res.Tools))
+		got := make(map[string]*mcp.ToolAnnotations, len(res.Tools))
 		for _, tool := range res.Tools {
-			names = append(names, tool.Name)
-			require.NotNil(t, tool.Annotations)
-			assert.True(t, tool.Annotations.ReadOnlyHint)
-			assert.True(t, tool.Annotations.IdempotentHint)
+			got[tool.Name] = tool.Annotations
 		}
-		assert.ElementsMatch(t, []string{"expand_cron", "validate_cron"}, names)
+		assert.Equal(t, map[string]*mcp.ToolAnnotations{
+			"expand_cron": {
+				Title:          "Expand Cron Expression",
+				ReadOnlyHint:   true,
+				IdempotentHint: true,
+				OpenWorldHint:  new(false),
+			},
+			"validate_cron": {
+				Title:          "Validate Cron Expression",
+				ReadOnlyHint:   true,
+				IdempotentHint: true,
+				OpenWorldHint:  new(false),
+			},
+		}, got)
 	})
 
 	t.Run("expand_cron success", func(t *testing.T) {
